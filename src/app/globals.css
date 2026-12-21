@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+:root {
+  --dealo-obsidian-black: #080811;
+  --dealo-midnight-navy: #101027;
+  --dealo-violet: #6500FF;
+  --dealo-lavender: #C2A7FF;
+  --dealo-porcelain: #F7F7FA;
+  --dealo-white: #FFFFFF;
+  --dealo-savings: #16A34A;
+  --dealo-muted: #667085;
+  --dealo-border: #E5E7EB;
+}
+
+@theme inline {
+  --color-obsidian: var(--dealo-obsidian-black);
+  --color-navy: var(--dealo-midnight-navy);
+  --color-violet: var(--dealo-violet);
+  --color-lavender: var(--dealo-lavender);
+  --color-porcelain: var(--dealo-porcelain);
+  --color-ivory: var(--dealo-porcelain);
+  --color-pure: var(--dealo-white);
+  --color-savings: var(--dealo-savings);
+  --color-emerald: var(--dealo-savings);
+  --color-muted: var(--dealo-muted);
+  --color-border: var(--dealo-border);
+  --color-lime: var(--dealo-violet);
+  --font-display: var(--font-manrope);
+  --font-sans: var(--font-jakarta);
+}
+
+html {
+  background-color: var(--dealo-porcelain);
+  color: var(--dealo-obsidian-black);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--dealo-porcelain);
+  color: var(--dealo-obsidian-black);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

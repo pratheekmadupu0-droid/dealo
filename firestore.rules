@@ -1,0 +1,72 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp;
+    }
+
+    // Default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // User profile & preferences: user can only read/write their own document
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && (!('role' in request.resource.data) || request.resource.data.role == 'customer')
+        && (!('isAdmin' in request.resource.data));
+      allow delete: if isOwner(userId);
+
+      // User wishlist items (references PostgreSQL productId/variantId, no price authority)
+      match /wishlist/{itemId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.productId is string
+          && request.resource.data.variantId is string
+          && request.resource.data.productSlug is string
+          && request.resource.data.addedAt is string;
+        allow delete: if isOwner(userId);
+      }
+
+      // User price drop alerts
+      match /alerts/{alertId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.productId is string
+          && request.resource.data.variantId is string
+          && request.resource.data.targetPriceInr is number
+          && request.resource.data.targetPriceInr > 0
+          && request.resource.data.isActive is bool;
+        allow delete: if isOwner(userId);
+      }
+
+      // FCM notification tokens & consent
+      match /pushTokens/{tokenId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.token is string
+          && request.resource.data.token.size() > 20;
+        allow delete: if isOwner(userId);
+      }
+
+      // User notification inbox (written by Firebase Admin SDK server-side; user can mark read or delete)
+      match /notifications/{notificationId} {
+        allow read: if isOwner(userId);
+        allow update: if isOwner(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'readAt']);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}
